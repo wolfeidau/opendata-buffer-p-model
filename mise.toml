@@ -1,0 +1,7 @@
+[tasks.image]
+description = "Build the pinned P toolchain image from source"
+run = "docker build -t p-toolchain:3.1.0-14-g05038c8 toolchain"
+
+[tasks.check]
+description = "Compile and check one test case: mise run check <testcase> [schedules]"
+run = "./check.sh"
