@@ -1,6 +1,6 @@
 # opendata-buffer-p-model
 
-A [P](https://github.com/p-org/P) model of the stateless write-ahead buffer in [opendata](https://github.com/databricks/opendata) (RFC 0001) and its Go producer in [opendata-go](https://github.com/databricks/opendata-go). The model checker reproduces a duplicate-delivery bug and a garbage-collection race, and tests candidate fixes against both.
+A [P](https://github.com/p-org/P) model of the stateless write-ahead buffer in [opendata](https://github.com/databricks/opendata) ([RFC 0001](https://github.com/databricks/opendata/blob/5f5c288/buffer/rfcs/0001-stateless-buffer.md)) and its Go producer in [opendata-go](https://github.com/databricks/opendata-go). The model checker reproduces a duplicate-delivery bug and a garbage-collection race, and tests candidate fixes against both.
 
 ## Protocol Overview
 
