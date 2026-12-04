@@ -1,8 +1,10 @@
 # opendata-buffer-p-model
 
-A [P](https://github.com/p-org/P) model of the stateless write-ahead buffer in [opendata](https://github.com/databricks/opendata) ([RFC 0001](https://github.com/databricks/opendata/blob/5f5c288/buffer/rfcs/0001-stateless-buffer.md)) and its Go producer in [opendata-go](https://github.com/databricks/opendata-go). The model checker reproduces a duplicate-delivery bug and a garbage-collection race, and tests candidate fixes against both.
+A state-machine model of the stateless write-ahead buffer in [opendata](https://github.com/databricks/opendata) ([RFC 0001](https://github.com/databricks/opendata/blob/5f5c288/buffer/rfcs/0001-stateless-buffer.md)) and its Go producer in [opendata-go](https://github.com/databricks/opendata-go), written in [P](https://github.com/p-org/P) (a formal methods language and model checker for distributed systems). The checker explores thousands of message interleavings and network fault timings (schedules) against safety and liveness specifications. It reproduces a duplicate-delivery bug and a garbage-collection race, and tests candidate fixes against both.
 
 ## Protocol Overview
+
+![Protocol overview](docs/protocol.svg)
 
 Producers upload a batch object, then append an entry pointing at it to a per-queue manifest using a compare-and-swap: GET the manifest, append, and PUT with `If-Match: <etag>`. On HTTP 412, producers re-read and retry. A consumer bumps an epoch in the manifest to fence older consumers, reads entries, writes them downstream, and dequeues them. GC deletes batch objects that no entry references and that are older than a grace period.
 
@@ -112,6 +114,8 @@ Some bugs are rare: `tcFixA_LateLanding` needs around 10,000 schedules to hit th
 | [`Buffer/PSpec/`](Buffer/PSpec/) | Safety and liveness specs: `NoAckedLoss`, `NoDuplicateEntry`, `NoDuplicateDelivery`, `FencedConsumer`, `GCSafe`. |
 | [`Buffer/PTst/`](Buffer/PTst/) | `Driver` harness and `Testscript` (test cases and `tSysCfg` flags). |
 | [`toolchain/`](toolchain/) | Dockerfile for the pinned P compiler and checker. |
+
+To browse the model without knowing P, start with [`Buffer/PSpec/`](Buffer/PSpec/) for the invariants being checked, then read [`Buffer/PSrc/Producer.p`](Buffer/PSrc/Producer.p) and [`Buffer/PSrc/Consumer.p`](Buffer/PSrc/Consumer.p) for the protocol and fix flags, and [`Buffer/PTst/Testscript.p`](Buffer/PTst/Testscript.p) for how each fault scenario is configured.
 
 ## Limitations
 
