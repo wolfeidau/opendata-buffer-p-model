@@ -111,17 +111,17 @@ writes its trace to `Buffer/PCheckerOutput/BugFinding/`.
 
 ## Layout
 
-- `ObjectStore/`: object store with Get, Put, PutIfMatch, List and Delete, plus fault injection (lost reply
-  where the write applied but the caller sees an error, SDK resend, late landing, plain failure).
-- `Buffer/PSrc/`: Producer, Consumer, GarbageCollector, Log (downstream), Clock, Client (SDK retry), Types.
-- `Buffer/PSpec/`: `NoAckedLoss`, `NoDuplicateEntry`, `NoDuplicateDelivery`, `FencedConsumer`, `GCSafe`.
-- `Buffer/PTst/`: Driver (harness) and Testscript (test cases and `tSysCfg` flags). Because `p check -tc`
-  matches test names by prefix, no test name is a prefix of another.
-- `toolchain/`: Dockerfile for the P compiler and checker.
+| Path | Contents |
+|---|---|
+| [`ObjectStore/`](ObjectStore/) | Object store (`Get`, `Put`, `PutIfMatch`, `List`, `Delete`) with lost-reply, late-landing and plain-failure injection. |
+| [`Buffer/PSrc/`](Buffer/PSrc/) | Machines and helpers: `Producer`, `Consumer`, `GarbageCollector`, `Log`, `Clock`, `Client` (SDK retry), `Types`. |
+| [`Buffer/PSpec/`](Buffer/PSpec/) | Safety and liveness specs: `NoAckedLoss`, `NoDuplicateEntry`, `NoDuplicateDelivery`, `FencedConsumer`, `GCSafe`. |
+| [`Buffer/PTst/`](Buffer/PTst/) | `Driver` harness and `Testscript` (test cases and `tSysCfg` flags). |
+| [`toolchain/`](toolchain/) | Dockerfile for the pinned P compiler and checker. |
 
 ## Limits
 
-- The bounds are small (`baseCfg` in `Buffer/PTst/Testscript.p`). The checker samples schedules; it does not
+- The bounds are small (`baseCfg` in [`Buffer/PTst/Testscript.p`](Buffer/PTst/Testscript.p)). The checker samples schedules; it does not
   prove the protocol for all sizes.
 - Concurrency and crashes are simplified: one batch per CAS, sequential per producer, no backoff, and crashes
   happen only at step boundaries.
@@ -134,7 +134,7 @@ writes its trace to `Buffer/PCheckerOutput/BugFinding/`.
 
 ## How it was built
 
-The model was written with an AI coding assistant (Claude) working from the Go and Rust source and RFC 0001,
+The model was written with an AI coding assistant working from the Go and Rust source and RFC 0001,
 with the P compiler and checker as the feedback loop. Practices that worked:
 
 - Start from a known bug: duplicate entries had already been seen in a fault-injection test. The first goal
@@ -148,6 +148,6 @@ with the P compiler and checker as the feedback loop. Practices that worked:
 
 ## Credits and licence
 
-MIT, see `LICENSE`. The object store (`ObjectStore/PSrc/ObjectStore.p`) is adapted from
+MIT, see [`LICENSE`](LICENSE). The object store ([`ObjectStore/PSrc/ObjectStore.p`](ObjectStore/PSrc/ObjectStore.p)) is adapted from
 [nvartolomei/oswald](https://github.com/nvartolomei/oswald) `p/` at `fb1d190`, MIT, see
-`licenses/OSWALD-LICENSE`. opendata and opendata-go are MIT; no code from them is included here.
+[`licenses/OSWALD-LICENSE`](licenses/OSWALD-LICENSE). opendata and opendata-go are MIT; no code from them is included here.
