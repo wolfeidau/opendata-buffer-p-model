@@ -1,7 +1,7 @@
 // NoDuplicateEntry (safety): no batch location is ever enqueued (appended to
 // the manifest) twice, under any sequence numbers. Observed from successful CAS
 // applications in the store (eObjectApplied), not from the producer's view.
-// Also checks sequence numbers are assigned densely and never reused.
+// Also checks next_sequence is monotonically non-decreasing.
 spec NoDuplicateEntry observes eObjectApplied {
     var seen: set[int];
     var prevNext: int;

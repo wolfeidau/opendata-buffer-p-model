@@ -1,5 +1,5 @@
 // Test cases. Common bounds: 2 producers x 3 batches, 1-2 consumers.
-// Each test enables one fault class (or one scenario); see p/README.md.
+// Each test enables one fault class (or one scenario); see README.md.
 
 fun baseCfg(): tSysCfg {
     return (numProducers=2, numBatches=3, numConsumers=1,
@@ -86,7 +86,7 @@ machine TcGC {
     }
 }
 
-// GC on without the "producer window < grace" assumption. EXPECTED: NoAckedLoss (and possibly GCSafe) violated (sanity check that GC is not vacuous).
+// GC on without the "producer window < grace" assumption. EXPECTED: GCSafe violated (and NoAckedLoss if acked; sanity check that GC is not vacuous).
 machine TcGCStall {
     start state Init {
         entry {
@@ -189,7 +189,6 @@ machine TcFixGStall {
     }
 }
 
-// Fixes A+B+G; lost reply + late landing + producer/consumer crash + GC without gate.
 // Fix G + GM: ackDeadline plus consumer skipping dangling entries.
 machine TcFixGMStall {
     start state Init {
@@ -205,6 +204,7 @@ machine TcFixGMStall {
     }
 }
 
+// Fixes A+B+G+GM; lost reply + late landing + producer/consumer crash + GC without gate.
 machine TcFixAll {
     start state Init {
         entry {
@@ -245,6 +245,7 @@ test tcProducerCrash [main=TcProducerCrash]:
 test tcConsumerTakeover [main=TcConsumerTakeover]:
     assert NoAckedLoss, NoDuplicateEntry, FencedConsumer, GCSafe
     in (union BufferImpl, Env, { TcConsumerTakeover });
+// Named tcGcGated (not tcGC) to avoid prefix-colliding with tcGCStall under `p check -tc`.
 test tcGcGated [main=TcGC]:
     assert NoAckedLoss, NoDuplicateEntry, FencedConsumer, GCSafe
     in (union BufferImpl, Env, { TcGC });

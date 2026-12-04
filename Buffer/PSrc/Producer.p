@@ -26,7 +26,7 @@
 //     scan to entries with sequence >= next_sequence seen on our first read.
 //   ackDeadline (G): >= 0 enables. The producer acks only if the clock at CAS
 //     success is at most ackDeadline ticks after the batch's timestamp; else the
-//     watcher resolves with an error (client retries) and nothing is announced.
+//     watcher resolves with an error (caller retries; retry not modelled) and nothing is announced.
 //     Must be < GC grace.
 
 event eProducerDone: int;
@@ -140,7 +140,7 @@ machine Producer {
             w = StoreCall(this, cfg.store, OP_PUT_IF, manifestKey(), m, rm.version,
                           (kind=kProducer(), epoch=0), cfg.sdkAttempts);
             if (w.status == ST_OK) { return true; }
-            if (w.status == ST_PRECOND) { continue; }   // conflict: re-read, re-append
+            if (w.status == ST_PRECOND) { continue; }   // conflict: re-read (re-append unless dedupOnRetry finds loc)
             return false;                               // storage error
         }
         return false;

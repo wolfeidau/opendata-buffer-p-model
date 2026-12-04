@@ -20,7 +20,6 @@ event eLogAppendResp: bool;
 machine Log {
     var epoch: int;
     var lastSeq: int;
-    var locs: seq[int];
     var dedup: bool;
     var seen: set[int];
 
@@ -50,7 +49,6 @@ machine Log {
                 send r.sender, eLogAppendResp, true;
             } else {
                 seen += (r.loc);
-                locs += (sizeof(locs), r.loc);
                 lastSeq = r.sn;
                 announce eLogged, (epoch=r.epoch, loc=r.loc, sn=r.sn);
                 send r.sender, eLogAppendResp, true;

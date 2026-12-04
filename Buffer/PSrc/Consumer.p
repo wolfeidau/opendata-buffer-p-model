@@ -11,10 +11,10 @@
 //     (dequeues every DEQUEUE_INTERVAL acks), flush (dequeue on close).
 //   - RFC 0001 "Consumer" and "Delivery guarantees": downstream write of
 //     (data, sequence) is atomic and writer-fenced; resume from stored sequence.
-// skipMissing (fix GM): an entry whose batch object is missing is skipped
+// skipMissing (GM): an entry whose batch object is missing is skipped
 // instead of wedging the consumer. Only sound together with Producer ackDeadline < GC grace.
 // Simplifications: one entry per step; the log writer epoch = manifest epoch;
-// dequeueEvery is 2 (real: 100) to exercise "logged but not yet dequeued"; a
+// dequeueEvery defaults to 2 (real: 100) to exercise "logged but not yet dequeued"; a
 // storage error on initialize/dequeue is retried (real code returns the error
 // to the caller, who would retry/restart); crash points at step boundaries;
 // the supervisor (Driver) starts at most one replacement consumer after a
@@ -96,6 +96,8 @@ machine Consumer {
             return;
         }
         if (b.status != ST_OK) {
+            // Models wedging on the dangling entry: halting stops progress on later
+            // entries so NoAckedLoss catches the liveness violation at quiescence.
             announce eFetchMissing, next.loc;
             Stop(false);
             return;

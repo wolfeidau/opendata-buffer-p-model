@@ -11,7 +11,6 @@
 
 type tEntry = (sn: int, loc: int);
 type tManifest = (entries: seq[tEntry], nextSeq: int, epoch: int);
-type tBatch = (loc: int);
 
 fun manifestKey(): int { return -1; }
 fun mkLoc(ts: int, pid: int, i: int): int { return ts * 1000 + pid * 100 + i; }

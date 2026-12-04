@@ -8,7 +8,7 @@
 // Environment assumption (the "grace gate"): GC's grace period is only safe if
 // every producer's put->manifest-append window is shorter than the grace
 // period. The clock enforces this by refusing to advance so far that an
-// in-flight batch (registered by its producer) would be older than `grace`.
+// in-flight batch (registered by its producer) would be at least `grace` old.
 // gate=false removes the assumption (tcGCStall demonstrates the hazard).
 
 event eClockGet: (sender: machine, advance: bool, regPid: int);

@@ -2,8 +2,8 @@
 //
 // Models: opendata buffer/src/gc.rs collect_once (lines ~45-110): snapshot the
 // manifest, LIST batch files, delete files that are (a) older than the oldest
-// manifest entry's ULID timestamp (if the manifest is non-empty), (b) older
-// than the grace period, and (c) not referenced in the snapshot. RFC 0001
+// manifest entry's ULID timestamp (if the manifest is non-empty), (b) at least
+// the grace period old, and (c) not referenced in the snapshot. RFC 0001
 // "Garbage Collection".
 // Simplifications: `now` and timestamps are logical (Clock.p); bounded number
 // of rounds, no interval; deletes are individual requests; Delete never fails.
@@ -38,7 +38,6 @@ machine GarbageCollector {
     fun CollectOnce() {
         var now: int;
         var rm: (m: tManifest, version: int);
-        var listed: tStoreResp;
         var inManifest: set[int];
         var oldest: int;
         var haveOldest: bool;
